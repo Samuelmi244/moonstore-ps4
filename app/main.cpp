@@ -27,7 +27,7 @@ std::stringstream debugLogStream;
 // ====== SEUS JOGOS: mude os nomes e descrições aqui ======
 struct Game { const char *name, *genre, *line1, *line2; uint32_t top, bottom; const char *url; const char *img; };
 static const Game games[] = {
-    {"FC 26", "Esporte", "Jogo de futebol", "Aperte X para baixar e instalar.", 0x1a8c3a, 0x0d4a1f, "https://github.com/Samuelmi244/moonstore-ps4/releases/download/v1/fc26.pkg", "https://raw.githubusercontent.com/Samuelmi244/moonstore-ps4/main/capa.png"},
+    {"FC 26", "Esporte", "Jogo de futebol", "Aperte X para baixar e instalar.", 0x1a8c3a, 0x0d4a1f, "http://192.168.10.6:8081/fc26.pkg", "https://raw.githubusercontent.com/Samuelmi244/moonstore-ps4/main/capa.png"},
     {"Meu Jogo 1", "Aventura", "Descreva aqui o seu primeiro jogo.", "Conte a história em poucas palavras.", 0x2563eb, 0x172554, "", ""},
     {"Meu Jogo 2", "Ação", "Descreva aqui o seu segundo jogo.", "O que ele tem de especial?", 0x7c3aed, 0x2e1065, "", ""},
     {"Meu Jogo 3", "Corrida", "Descreva aqui o seu terceiro jogo.", "Quantas pistas ou fases ele tem?", 0x0d9488, 0x083344, "", ""},
