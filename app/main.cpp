@@ -1,5 +1,11 @@
 // Moon Store - tela da loja (PS4 / OpenOrbis)
 #include <stdint.h>
+#ifdef __ORBIS__
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -19,12 +25,13 @@ std::stringstream debugLogStream;
 #define H 1080
 
 // ====== SEUS JOGOS: mude os nomes e descrições aqui ======
-struct Game { const char *name, *genre, *line1, *line2; uint32_t top, bottom; };
+struct Game { const char *name, *genre, *line1, *line2; uint32_t top, bottom; const char *url; const char *img; };
 static const Game games[] = {
-    {"Meu Jogo 1", "Aventura", "Descreva aqui o seu primeiro jogo.", "Conte a história em poucas palavras.", 0x2563eb, 0x172554},
-    {"Meu Jogo 2", "Ação",     "Descreva aqui o seu segundo jogo.",  "O que ele tem de especial?",          0x7c3aed, 0x2e1065},
-    {"Meu Jogo 3", "Corrida",  "Descreva aqui o seu terceiro jogo.", "Quantas pistas ou fases ele tem?",    0x0d9488, 0x083344},
-    {"Meu Jogo 4", "Puzzle",   "Descreva aqui o seu quarto jogo.",   "Qual é o desafio?",                   0xdb2777, 0x4a044e},
+    {"FC 26", "Esporte", "Jogo de futebol", "Aperte X para baixar e instalar.", 0x1a8c3a, 0x0d4a1f, "https://github.com/Samuelmi244/moonstore-ps4/releases/download/v1/fc26.pkg", "https://raw.githubusercontent.com/Samuelmi244/moonstore-ps4/main/capa.png"},
+    {"Meu Jogo 1", "Aventura", "Descreva aqui o seu primeiro jogo.", "Conte a história em poucas palavras.", 0x2563eb, 0x172554, "", ""},
+    {"Meu Jogo 2", "Ação", "Descreva aqui o seu segundo jogo.", "O que ele tem de especial?", 0x7c3aed, 0x2e1065, "", ""},
+    {"Meu Jogo 3", "Corrida", "Descreva aqui o seu terceiro jogo.", "Quantas pistas ou fases ele tem?", 0x0d9488, 0x083344, "", ""},
+    {"Meu Jogo 4", "Puzzle", "Descreva aqui o seu quarto jogo.", "Qual é o desafio?", 0xdb2777, 0x4a044e, "", ""},
 };
 #define NGAMES ((int)(sizeof(games) / sizeof(games[0])))
 
@@ -248,11 +255,38 @@ static void draw()
 // ====== Controle ======
 enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_OK = 16, K_BACK = 32, K_FAV = 64, K_PREV = 128, K_NEXT = 256 };
 
+
+static void installPkg(const char *url) {
+#ifdef __ORBIS__
+    if (!url || !url[0]) return;
+    int s = socket(AF_INET, SOCK_STREAM, 0);
+    if (s < 0) return;
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(12800);
+    addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+    if (connect(s, (struct sockaddr*)&addr, sizeof(addr)) < 0) { close(s); return; }
+    char body[512];
+    snprintf(body, sizeof(body), "{\"url\":\"%s\"}", url);
+    char req[1024];
+    snprintf(req, sizeof(req),
+        "POST /api/install HTTP/1.1\r\n"
+        "Host: 127.0.0.1:12800\r\n"
+        "Content-Type: application/json\r\n"
+        "Content-Length: %d\r\n\r\n%s",
+        (int)strlen(body), body);
+    send(s, req, strlen(req), 0);
+    close(s);
+#endif
+}
+
 static void input(int k)
 {
     int list[NGAMES], n = listGames(list);
     if (detail >= 0) {
         if (k & K_BACK) detail = -1;
+        if ((k & K_OK) && games[detail].url && games[detail].url[0]) installPkg(games[detail].url);
         if (k & K_FAV) fav[detail >= 0 ? detail : list[sel]] ^= true;
     } else {
         if (k & K_PREV) { page = (page + NPAGES - 1) % NPAGES; sel = 0; }
