@@ -1,0 +1,25 @@
+name: Gerar PKG
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    steps:
+      - name: Instalar ferramentas
+        run: |
+          apt-get update
+          apt-get install -y build-essential clang-12 lld-12 libicu66 libssl1.1 curl ca-certificates
+      - name: Compilar
+        run: |
+          mkdir /oo
+          curl -fL -o tc.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-12.tar.gz
+          tar xzf tc.tar.gz --strip-components=2 -C /oo
+          chmod -R +x /oo/bin/linux
+          export OO_PS4_TOOLCHAIN=/oo
+          export PATH=/usr/lib/llvm-12/bin:$PATH
+          make -C /oo/samples/font TITLE="Moon Store"
+          cp /oo/samples/font/*.pkg "$GITHUB_WORKSPACE"/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moonstore-pkg
+          path: "*.pkg"
