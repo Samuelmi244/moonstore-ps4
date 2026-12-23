@@ -199,7 +199,7 @@ static void draw()
         text(f30, g.line1, 1090, 430, 0xd5deee);
         text(f30, g.line2, 1090, 480, 0x8ea0c0);
         box(1090, 560, 420, 90, 22, 0x3b82f6, 0x1d4ed8);
-        text(f30, "Disponível em breve", 1090 + (420 - textWidth(f30, "Disponível em breve")) / 2, 616, 0xffffff);
+        text(f30, "Baixar e Instalar (X)", 1090 + (420 - textWidth(f30, "Baixar e Instalar (X)")) / 2, 616, 0xffffff);
         if (fav[detail]) text(f24, "Está nos seus favoritos", 1090, 710, 0xfacc15);
     } else if (page == HOME) {
         text(f24, "BEM-VINDO À", X, 80, 0x60a5fa);
