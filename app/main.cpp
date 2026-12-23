@@ -268,7 +268,7 @@ static void installPkg(const char *url) {
     addr.sin_addr.s_addr = inet_addr("127.0.0.1");
     if (connect(s, (struct sockaddr*)&addr, sizeof(addr)) < 0) { close(s); return; }
     char body[512];
-    snprintf(body, sizeof(body), "{\"url\":\"%s\"}", url);
+    snprintf(body, sizeof(body), "{\"type\":\"direct\",\"packages\":[\"%s\"]}", url);
     char req[1024];
     snprintf(req, sizeof(req),
         "POST /api/install HTTP/1.1\r\n"
