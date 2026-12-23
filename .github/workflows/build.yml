@@ -7,6 +7,7 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
+      - uses: actions/checkout@v4
       - name: Instalar ferramentas
         run: |
           apt-get update
@@ -23,7 +24,11 @@ jobs:
           chmod -R +x /oo/bin/linux
           export OO_PS4_TOOLCHAIN=/oo
           export PATH=/usr/lib/llvm-18/bin:$PATH
-          make -C /oo/samples/font TITLE="Moon Store"
+          cp app/main.cpp /oo/samples/font/font/main.cpp
+          cp app/icon0.png /oo/samples/font/sce_sys/icon0.png
+          make -C /oo/samples/font TITLE="Moon Store" VERSION=1.00 TITLE_ID=MOON00001 \
+            CONTENT_ID=IV0000-MOON00001_00-MOONSTORE0000000 \
+            LIBS="-lc -lkernel -lc++ -lSceVideoOut -lSceSysmodule -lSceFreeType -lScePad -lSceUserService"
           cp /oo/samples/font/*.pkg "$GITHUB_WORKSPACE"/
       - uses: actions/upload-artifact@v4
         with:
