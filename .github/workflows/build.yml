@@ -10,15 +10,19 @@ jobs:
       - name: Instalar ferramentas
         run: |
           apt-get update
-          apt-get install -y build-essential clang-12 lld-12 libicu66 libssl1.1 curl ca-certificates
+          apt-get install -y build-essential libicu66 libssl1.1 curl ca-certificates gnupg
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /etc/apt/trusted.gpg.d/llvm.asc
+          echo "deb http://apt.llvm.org/focal/ llvm-toolchain-focal-18 main" > /etc/apt/sources.list.d/llvm.list
+          apt-get update
+          apt-get install -y clang-18 lld-18
       - name: Compilar
         run: |
           mkdir /oo
-          curl -fL -o tc.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-12.tar.gz
+          curl -fL -o tc.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz
           tar xzf tc.tar.gz --strip-components=2 -C /oo
           chmod -R +x /oo/bin/linux
           export OO_PS4_TOOLCHAIN=/oo
-          export PATH=/usr/lib/llvm-12/bin:$PATH
+          export PATH=/usr/lib/llvm-18/bin:$PATH
           make -C /oo/samples/font TITLE="Moon Store"
           cp /oo/samples/font/*.pkg "$GITHUB_WORKSPACE"/
       - uses: actions/upload-artifact@v4
